@@ -14,6 +14,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.*;
 
@@ -45,7 +46,6 @@ public class FishingChatBox {
     private int boxWidth;
     private int boxHeight;
     private float fontSize;
-    private int guiScaleFactor = 1;
     private int maxVisibleMessages = 10;
     private int linesPerScroll;
     private boolean debug = false;
@@ -112,8 +112,8 @@ public class FishingChatBox {
             mouseX *= 2;
             mouseY *= 2;
         }
-        int scaledX = (int) (mouseX / guiScaleFactor);
-        int scaledY = (int) (mouseY / guiScaleFactor);
+        int scaledX = (int) mouseX;
+        int scaledY = (int) mouseY;
 
         if (!visible || messages.isEmpty() || client.getDebugOverlay().showDebugScreen()) return;
 
@@ -148,7 +148,6 @@ public class FishingChatBox {
             context.text(client.font, height, boxX + boxWidth + 5, boxY + 20, 0xFFFFFFFF, true);
             context.text(client.font, mouse, boxX + boxWidth + 5, boxY + 30, 0xFFFFFFFF, true);
             if (client.gui.getChat().isChatFocused()) {
-                //int translatedMouseX = (int) Math.floor((((mouseX / guiScaleFactor)-boxX)/fontSize));
                 context.fill(scaledX, scaledY, scaledX + 10, scaledY + 10, 0xFFFFFFFF);
             }
         }*/
@@ -187,8 +186,8 @@ public class FishingChatBox {
         drawBorder(context, boxX, boxY + 16, boxWidth, 1, 0xFFFFFFFF);
 
         // Check if mouse is hovering over icon
-        if (client.gui.hud.getChat().isChatFocused() && mouseX >= iconX * guiScaleFactor && mouseX <= iconX * guiScaleFactor + client.font.width(COPY_ICON) &&
-                mouseY >= (boxY + 5) * guiScaleFactor && mouseY <= (boxY + 5 + 9) * guiScaleFactor) {
+        if (client.gui.hud.getChat().isChatFocused() && mouseX >= iconX && mouseX <= iconX + client.font.width(COPY_ICON) &&
+                mouseY >= boxY + 5 && mouseY <= boxY + 14) {
             context.fill(iconX, boxY + 5, iconX + client.font.width(COPY_ICON), boxY + 14, 0xAAFFFFFF);
         }
 
@@ -237,13 +236,13 @@ public class FishingChatBox {
         //check for hover text
 
         if (visible && client.gui.hud.getChat().isChatFocused() && MouseWithinBox(mouseX, mouseY)) {
-            int i = (int) Math.floor((mouseY / guiScaleFactor)) - boxY - 17 + (int) Math.floor((MESSAGE_HEIGHT * fontSize) / 2);
+            int i = (int) Math.floor(mouseY) - boxY - 17 + (int) Math.floor((MESSAGE_HEIGHT * fontSize) / 2);
             int lineIndex = (int) (i / fontSize) / MESSAGE_HEIGHT;
             lineIndex -= (maxVisibleMessages - Math.min(onScreenMessages.size(), maxVisibleMessages));
             lineIndex -= 1;
             lineIndex = (onScreenMessages.size() - 1) - lineIndex;
             if (lineIndex >= 0 && lineIndex < onScreenMessages.size()) {
-                int translatedMouseX = (int) Math.floor(((mouseX / guiScaleFactor)-boxX) / fontSize);
+                int translatedMouseX = (int) Math.floor((mouseX - boxX) / fontSize);
                 if (translatedMouseX > 0) {
                     //Style style = this.client.textRenderer.getTextHandler().getStyleAt(onScreenMessages.get(lineIndex), translatedMouseX);
                     //updated for 1.21.11
@@ -277,18 +276,18 @@ public class FishingChatBox {
             //move box
             context.fill(boxX + 5, boxY + 2, boxX + boxWidth - 20, boxY + 17, 0xFFFFFF20);
             if (state == EditState.BOX) {
-                boxX = Math.max((int) (mouseX / guiScaleFactor) - xDisplacement, 0);
-                boxY = Math.max((int) (mouseY / guiScaleFactor) - yDisplacement, 0);
+                boxX = Math.max((int) mouseX - xDisplacement, 0);
+                boxY = Math.max((int) mouseY - yDisplacement, 0);
             }
             //right box
             context.fill(boxX + boxWidth - 5, boxY + 10, boxX + boxWidth, boxY + boxHeight - 8, 0xFFFF20FF);
             if (state == EditState.WIDTH) {
-                boxWidth = Math.max((int) (mouseX / guiScaleFactor), minBoxWidth + boxX) - boxX + 2;
+                boxWidth = Math.max((int) mouseX, minBoxWidth + boxX) - boxX + 2;
             }
             //bottom box
             context.fill(boxX + 3, boxY + boxHeight - 5, boxX + boxWidth - 3, boxY + boxHeight, 0xFF20FFFF);
             if (state == EditState.HEIGHT) {
-                boxHeight = Math.max((int) (mouseY / guiScaleFactor), minBoxHeight + boxY) - boxY + 2;
+                boxHeight = Math.max((int) mouseY, minBoxHeight + boxY) - boxY + 2;
             }
 
         }
@@ -324,8 +323,8 @@ public class FishingChatBox {
     }
 
     public boolean MouseWithinBox(double mouseX, double mouseY) {
-        return (WithinBounds(boxX, mouseX / guiScaleFactor, boxX + boxWidth)
-                && WithinBounds(boxY, mouseY / guiScaleFactor, boxY + boxHeight));
+        return (WithinBounds(boxX, mouseX, boxX + boxWidth)
+                && WithinBounds(boxY, mouseY, boxY + boxHeight));
     }
 
     public void scroll(int amount) {
@@ -336,7 +335,6 @@ public class FishingChatBox {
     }
 
     public void mouseClicked(double mouseX, double mouseY, int button) {
-        updateGuiScale();
         if (macDisplay) {
             mouseX *= 2;
             mouseY *= 2;
@@ -364,32 +362,32 @@ public class FishingChatBox {
 
         // Check clipboard icon click
         int iconX = boxX + boxWidth - 10; //place icon position from right border instead of left
-        if (button == 0
-                && WithinBounds(iconX, mouseX / guiScaleFactor, iconX + client.font.width(COPY_ICON))
-                && WithinBounds(boxY + 5, mouseY / guiScaleFactor, boxY + 14)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT
+                && WithinBounds(iconX, mouseX, iconX + client.font.width(COPY_ICON))
+                && WithinBounds(boxY + 5, mouseY, boxY + 14)) {
             client.keyboardHandler.setClipboard(cords);
             // Optional: Add visual feedback
             MCCFishingMessagesMod.LOGGER.info("Copied coordinates to clipboard"); // Debug log
             return;
         }
         // Edit mode stuff
-        if (editMode && focused && button == 0) {
+        if (editMode && focused && button == InputConstants.MOUSE_BUTTON_LEFT) {
             //check top box area
-            if (WithinBounds(boxX + 5, (mouseX / guiScaleFactor), boxX + boxWidth - 20)
-                    && WithinBounds(boxY + 2, (mouseY / guiScaleFactor), boxY + 17)) {
+            if (WithinBounds(boxX + 5, mouseX, boxX + boxWidth - 20)
+                    && WithinBounds(boxY + 2, mouseY, boxY + 17)) {
                 if (state == EditState.BOX) {
                     EndEdit();
                 } else {
                     //store the mouse offset
-                    xDisplacement = (int) (mouseX / guiScaleFactor) - boxX;
-                    yDisplacement = (int) (mouseY / guiScaleFactor) - boxY;
+                    xDisplacement = (int) mouseX - boxX;
+                    yDisplacement = (int) mouseY - boxY;
                     //enable edit mode
                     backupX = boxX;
                     backupY = boxY;
                     state = EditState.BOX;
                 }
-            } else if (WithinBounds(boxX + boxWidth - 5, (mouseX / guiScaleFactor), boxX + boxWidth)
-                    && WithinBounds(boxY + 10, (mouseY / guiScaleFactor), boxY + boxHeight - 8)) {
+            } else if (WithinBounds(boxX + boxWidth - 5, mouseX, boxX + boxWidth)
+                    && WithinBounds(boxY + 10, mouseY, boxY + boxHeight - 8)) {
                 if (state == EditState.WIDTH) {
                     EndEdit();
                 } else {
@@ -397,8 +395,8 @@ public class FishingChatBox {
                     state = EditState.WIDTH;
                 }
 
-            } else if (WithinBounds(boxX + 3, (mouseX / guiScaleFactor), boxX + boxWidth - 3)
-                    && WithinBounds(boxY + boxHeight - 5, (mouseY / guiScaleFactor), boxY + boxHeight)) {
+            } else if (WithinBounds(boxX + 3, mouseX, boxX + boxWidth - 3)
+                    && WithinBounds(boxY + boxHeight - 5, mouseY, boxY + boxHeight)) {
                 if (state == EditState.HEIGHT) {
                     EndEdit();
                 } else {
@@ -410,7 +408,7 @@ public class FishingChatBox {
         // Original focus check
         focused = visible &&
                 MouseWithinBox(mouseX, mouseY) &&
-                button == 0 && client.gui.hud.getChat().isChatFocused();
+                button == InputConstants.MOUSE_BUTTON_LEFT && client.gui.hud.getChat().isChatFocused();
         if (!focused) {
             scrollOffset = 0;
             state = EditState.NONE;
@@ -457,10 +455,6 @@ public class FishingChatBox {
 
     public void ToggleDebug() {
         debug = !debug;
-    }
-
-    public void updateGuiScale() {
-        this.guiScaleFactor = client.options.guiScale().get();
     }
 
     private enum EditState {
