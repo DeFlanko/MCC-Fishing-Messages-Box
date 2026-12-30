@@ -20,8 +20,8 @@ public class MouseMixin {
     @Inject(method = "onButton", at = @At("HEAD"))
     private void onMouseButton(long handle, MouseButtonInfo rawButtonInfo, int action, CallbackInfo ci) {
         if (MCCFishingMessagesMod.isOnMCCIsland() && MCCFishingMessagesMod.fishingChatBox != null && action == 1) { // 1 = press
-            double x = MCCFishingMessagesMod.CLIENT.mouseHandler.xpos();
-            double y = MCCFishingMessagesMod.CLIENT.mouseHandler.ypos();
+            double x = MCCFishingMessagesMod.CLIENT.mouseHandler.getScaledXPos(MCCFishingMessagesMod.CLIENT.getWindow());
+            double y = MCCFishingMessagesMod.CLIENT.mouseHandler.getScaledYPos(MCCFishingMessagesMod.CLIENT.getWindow());
             MCCFishingMessagesMod.fishingChatBox.mouseClicked(x, y, rawButtonInfo.button());
         }
     }

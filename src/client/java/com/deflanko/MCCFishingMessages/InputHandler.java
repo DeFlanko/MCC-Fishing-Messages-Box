@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 public class InputHandler {
     private static KeyMapping toggleVisibilityKey;
@@ -21,29 +20,25 @@ public class InputHandler {
         // Register keybinding to toggle chat box visibility
         toggleVisibilityKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "MCC Fish Chatbox Toggle",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_F9,
+                InputConstants.KEY_F9,
                 MCC_CATEGORY
         ));
 
         increaseFontSize = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "Font Size - Increase",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_BRACKET,
+                InputConstants.KEY_RBRACKET,
                 MCC_CATEGORY
         ));
 
         decreaseFontSize = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "Font Size - Decrease",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_LEFT_BRACKET,
+                InputConstants.KEY_LBRACKET,
                 MCC_CATEGORY
         ));
 
         enterEditMode = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "Enable Edit Mode",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_ALT,
+                InputConstants.KEY_RALT,
                 MCC_CATEGORY
         ));
 

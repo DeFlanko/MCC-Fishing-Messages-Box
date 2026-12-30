@@ -4,7 +4,8 @@
 	"package": "com.deflanko.MCCFishingMessages.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-	  "MouseMixin"
+	  "MouseMixin",
+	  "HudMixin"
 	],
 	"injectors": {
 	  "defaultRequire": 1

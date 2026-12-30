@@ -6,8 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.client.Minecraft;
@@ -42,11 +40,6 @@ public class MCCFishingMessagesMod implements ClientModInitializer {
 
         InputHandler.init();
 
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, FISHING_NOTIFICATION_HUD_LAYER, (context, tickCounter) -> {
-            if (CLIENT.player != null && isOnMCCIsland()) {
-                fishingChatBox.render(context, CLIENT.mouseHandler.xpos(), CLIENT.mouseHandler.ypos(), tickCounter);
-            }
-        });
         ClientReceiveMessageEvents.ALLOW_GAME.register(
                 (message, a) -> {
                     if (!isOnMCCIsland()) {
