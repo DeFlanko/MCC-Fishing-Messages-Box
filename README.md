@@ -12,6 +12,11 @@ Download the [latest version](https://modrinth.com/mod/mcc-fishing-messages-mod)
 
 The following mods are required to be installed (dependencies):
 
+### 26.4.x
+* [Fabric Loader 0.20.1+](https://fabricmc.net/use/installer/)
+* [Fabric API for 26.4](https://modrinth.com/mod/fabric-api)
+* [YACL 3.9.9+ for 26.4](https://modrinth.com/mod/yacl)
+
 ### 26.1
 * [Fabric API v0.147+](https://modrinth.com/mod/fabric-api/version/0.147.0+26.1.2)
 * [Yacl v3.9+](https://modrinth.com/mod/yacl/version/3.9.0+26.1-fabric)
@@ -33,6 +38,14 @@ The following mods are required to be installed (dependencies):
 * [Yacl v3.6.2+](https://modrinth.com/mod/yacl/version/3.6.2+1.21.4-fabric)
 
 
+## Building from source
+Use JDK 25 and run:
+
+```powershell
+.\gradlew.bat build
+```
+
+The mod JAR is written to `build\libs`. Copy the JAR without `-sources` in its name to your `mods` folder.
 
 
 ## Configuration
